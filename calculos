@@ -1,0 +1,193 @@
+# ============================================
+# INSTALAR BIBLIOTECAS (si no lo hiciste antes)
+# ============================================
+!pip install pandas numpy matplotlib scipy
+
+# ============================================
+# IMPORTAR BIBLIOTECAS
+# ============================================
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm, shapiro, mode
+from scipy import stats
+
+# ============================================
+# 1. CARGAR DATOS REALES DE BOSTON HOUSING
+# ============================================
+url = "https://raw.githubusercontent.com/selva86/datasets/master/BostonHousing.csv"
+df = pd.read_csv(url)
+datos = df['medv'].values
+
+print("=" * 60)
+print("📊 DATOS CARGADOS EXITOSAMENTE")
+print("=" * 60)
+print(f"Total de datos: {len(datos)}")
+print(f"Media: {np.mean(datos):.4f}")
+print(f"Desviación: {np.std(datos):.4f}")
+print("=" * 60)
+
+# ============================================
+# 2. ESTADÍSTICA DESCRIPTIVA (CORREGIDA)
+# ============================================
+print("\n" + "=" * 60)
+print("📊 ESTADÍSTICA DESCRIPTIVA - Variable 'medv'")
+print("=" * 60)
+
+# Media
+media = np.mean(datos)
+print(f"Media:                    {media:.4f}")
+
+# Error típico
+error_tipico = np.std(datos) / np.sqrt(len(datos))
+print(f"Error típico:             {error_tipico:.4f}")
+
+# Mediana
+mediana = np.median(datos)
+print(f"Mediana:                  {mediana:.4f}")
+
+# Moda (CORREGIDO)
+# Usamos pandas para calcular la moda (más confiable)
+moda = pd.Series(datos).mode()[0]
+print(f"Moda:                     {moda:.4f}")
+
+# Desviación estándar
+desviacion = np.std(datos)
+print(f"Desviación estándar:      {desviacion:.4f}")
+
+# Varianza
+varianza = np.var(datos)
+print(f"Varianza:                 {varianza:.4f}")
+
+# Rango
+rango = np.max(datos) - np.min(datos)
+print(f"Rango:                    {rango:.4f}")
+
+# Mínimo
+minimo = np.min(datos)
+print(f"Mínimo:                   {minimo:.4f}")
+
+# Máximo
+maximo = np.max(datos)
+print(f"Máximo:                   {maximo:.4f}")
+
+# Total (Cuenta)
+total = len(datos)
+print(f"Total de datos:           {total}")
+
+print("=" * 60)
+
+# ============================================
+# 3. ERROR ESTÁNDAR (Muestra de 50)
+# ============================================
+n_muestra = 50
+error_estandar = desviacion / np.sqrt(n_muestra)
+
+print("\n" + "=" * 60)
+print(f"📌 ERROR ESTÁNDAR (Muestra de {n_muestra} casas)")
+print("=" * 60)
+print(f"Error Estándar: {error_estandar:.4f} (miles de USD)")
+print("=" * 60)
+
+# ============================================
+# 4. HISTOGRAMA CON CURVA NORMAL
+# ============================================
+plt.figure(figsize=(12, 6))
+
+# Histograma
+plt.hist(datos, bins=25, density=True, alpha=0.7, 
+         color='skyblue', edgecolor='black', linewidth=1.2,
+         label='Frecuencia Observada')
+
+# Curva normal teórica
+x = np.linspace(media - 4*desviacion, media + 4*desviacion, 1000)
+y = norm.pdf(x, media, desviacion)
+plt.plot(x, y, 'r-', linewidth=2.5, label='Curva Normal Teórica')
+
+# Líneas verticales
+plt.axvline(media, color='green', linestyle='--', linewidth=1.5, 
+            label=f'Media = {media:.2f}')
+plt.axvline(media - desviacion, color='orange', linestyle='--', 
+            linewidth=1.0, alpha=0.6)
+plt.axvline(media + desviacion, color='orange', linestyle='--', 
+            linewidth=1.0, alpha=0.6)
+
+# Personalización
+plt.title('Distribución de Precios de Viviendas en Boston\n'
+          f'Histograma vs Curva Normal (n={len(datos)})', 
+          fontsize=14, fontweight='bold')
+plt.xlabel('Valor Mediano de la Vivienda (miles de USD)', fontsize=12)
+plt.ylabel('Densidad de Frecuencia', fontsize=12)
+plt.grid(alpha=0.3)
+plt.legend(loc='upper right', fontsize=10)
+
+plt.tight_layout()
+plt.show()
+
+# ============================================
+# 5. Q-Q PLOT PARA EVALUAR NORMALIDAD
+# ============================================
+plt.figure(figsize=(8, 6))
+stats.probplot(datos, dist="norm", plot=plt)
+plt.title('Gráfico Q-Q para Evaluar Normalidad', fontsize=12, fontweight='bold')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+# ============================================
+# 6. PRUEBA DE NORMALIDAD (Shapiro-Wilk)
+# ============================================
+stat, p_value = shapiro(datos)
+
+print("\n" + "=" * 60)
+print("📈 PRUEBA DE NORMALIDAD (Shapiro-Wilk)")
+print("=" * 60)
+print(f"Estadístico: {stat:.4f}")
+print(f"Valor p: {p_value:.4f}")
+
+if p_value > 0.05:
+    print("\n✅ No se rechaza H0: Los datos siguen una distribución normal")
+else:
+    print("\n❌ Se rechaza H0: Los datos NO siguen una distribución normal")
+print("=" * 60)
+
+# ============================================
+# 7. CÁLCULO DE PROBABILIDADES
+# ============================================
+print("\n" + "=" * 60)
+print("🏠 CÁLCULO DE PROBABILIDADES PARA LAS FAMILIAS")
+print("=" * 60)
+print(f"Media: {media:.4f} (miles de USD)")
+print(f"Desviación: {desviacion:.4f} (miles de USD)")
+print("=" * 60)
+
+# Caso A
+print("\n🔹 CASO A: Familia A")
+print("   Busca casa entre 19.4 y 26.1 (miles de USD)")
+z1 = (19.4 - media) / desviacion
+z2 = (26.1 - media) / desviacion
+prob_a = norm.cdf(z2) - norm.cdf(z1)
+print(f"   Z1 = {z1:.4f}, Z2 = {z2:.4f}")
+print(f"   Probabilidad: {prob_a:.4f} = {prob_a*100:.2f}%")
+
+# Caso B
+print("\n🔹 CASO B: Familia B")
+print("   Busca casa entre 18.0 y 20.0 (miles de USD)")
+z1 = (18.0 - media) / desviacion
+z2 = (20.0 - media) / desviacion
+prob_b = norm.cdf(z2) - norm.cdf(z1)
+print(f"   Z1 = {z1:.4f}, Z2 = {z2:.4f}")
+print(f"   Probabilidad: {prob_b:.4f} = {prob_b*100:.2f}%")
+
+# Caso C
+print("\n🔹 CASO C: Familia C")
+print("   Busca casa en el 10% más caro")
+z_c = norm.ppf(0.90)
+presupuesto_minimo = media + z_c * desviacion
+print(f"   Z para percentil 90: {z_c:.4f}")
+print(f"   Presupuesto mínimo: {presupuesto_minimo:.4f} (miles de USD)")
+print(f"   = ${presupuesto_minimo * 1000:,.2f} USD")
+
+print("\n" + "=" * 60)
+print("✅ ANÁLISIS COMPLETADO EXITOSAMENTE")
+print("=" * 60)
